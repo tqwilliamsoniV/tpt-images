@@ -27,5 +27,7 @@
  "taxCode": "Other Digital Goods - No Physical Media",
  "status": "ready",
  "tptUrl": "",
- "statusNote": "ready = not on TPT yet; draft = saved on TPT, not published; live = published. Update tptUrl when it goes up."
+ "statusNote": "ready = not on TPT yet; draft = saved on TPT, not published; live = published. Update tptUrl when it goes up.",
+ "teachingDuration": "4 Days",
+ "answerKey": "Included"
 }

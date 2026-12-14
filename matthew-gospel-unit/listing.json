@@ -28,5 +28,7 @@
  "status": "ready",
  "tptUrl": "",
  "statusNote": "ready = not on TPT yet; draft = saved on TPT, not published; live = published. Update tptUrl when it goes up.",
- "note": "TPT BUNDLE form (picks the 4 live packs). $24 (TQ 2026-12-14; $32 separately). Bonus file if the form takes one: matthew-full-unit product-access.pdf in Drive CLAUDE/TPT."
+ "note": "TPT BUNDLE form (picks the 4 live packs). $24 (TQ 2026-12-14; $32 separately). Bonus file if the form takes one: matthew-full-unit product-access.pdf in Drive CLAUDE/TPT.",
+ "teachingDuration": "4 Days",
+ "answerKey": "Included"
 }

@@ -63,6 +63,22 @@
     note(tog && tog.innerText.includes(d.taxCode), 'Tax code');
   }
 
+  // Single-choice dropdowns: tax code style (Downshift)
+  const pick = async (key, value, label) => {
+    if (!value) return;
+    const tog = document.getElementById(key + '-toggle-button');
+    if (!tog) { note(false, label + ' dropdown not found'); return; }
+    if (tog.innerText.trim() !== value) {
+      tog.click(); await sleep(300);
+      const o = [...document.querySelectorAll('#' + key + '-menu [role=option]')].find(x => x.innerText.trim() === value);
+      if (o) o.click(); else document.body.click();
+      await sleep(200);
+    }
+    note(tog.innerText.trim() === value, label + ': ' + value);
+  };
+  await pick('teachingDuration', d.teachingDuration, 'Teaching duration');
+  await pick('answerKey', d.answerKey, 'Answer key');
+
   // Grades (up to 4)
   for (const g of d.grades || []) {
     const b = document.querySelector(`button[role=checkbox][aria-label="${g}"]`);

@@ -27,5 +27,7 @@
  "taxCode": "Other Digital Goods - No Physical Media",
  "status": "live",
  "tptUrl": "https://www.teacherspayteachers.com/Product/Phone-Policy-Punch-Cards-Phone-Free-Class-Rewards-Middle-and-High-School-18766828",
- "statusNote": "ready = not on TPT yet; draft = saved on TPT, not published; live = published. Update tptUrl when it goes up."
+ "statusNote": "ready = not on TPT yet; draft = saved on TPT, not published; live = published. Update tptUrl when it goes up.",
+ "teachingDuration": "Lifelong Tool",
+ "answerKey": "Does Not Apply"
 }

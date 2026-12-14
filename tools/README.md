@@ -20,6 +20,6 @@ javascript:(()=>{fetch('https://raw.githubusercontent.com/tqwilliamsoniV/tpt-ima
 5. Drag in the product file, look it over, then Submit. It leaves Make Listing Active unchecked, so the listing saves as a draft.
 
 The script lives in `tools/fill.js`, so fixes reach the bookmark without reinstalling.
-Each listing.json also holds `status` (ready, draft or live) and `tptUrl`. This repo plus the to-do list is the record now (the Back Office is retired).
+Each listing.json also holds `teachingDuration` and `answerKey` (exact TPT dropdown wording, e.g. "4 Days", "Included", "Rubric Only", "Does Not Apply"), `status` (ready, draft or live) and `tptUrl`. This repo plus the to-do list is the record now (the Back Office is retired).
 
 Never put product files or access PDFs in this repo. It's public.
