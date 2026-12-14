@@ -1,0 +1,131 @@
+// DownRiverEDU TPT listing filler. Run on a TPT new or edit listing page.
+// Loaded by the bookmarklet; reads <slug>/listing.json and the images from this repo.
+(async () => {
+  const REPO = 'https://raw.githubusercontent.com/tqwilliamsoniV/tpt-images/main/';
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const log = [];
+  const note = (ok, msg) => log.push((ok ? 'OK   ' : 'CHECK') + '  ' + msg);
+  const setVal = (el, v) => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, v);
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+  };
+  const opts = () => [...document.querySelectorAll('[role=option]')];
+  const findOpt = t => opts().find(o => o.innerText.trim().toLowerCase() === t.toLowerCase());
+
+  let slug = window.TPT_SLUG || prompt('Product folder name (for example impromptu-speech-unit):');
+  if (!slug) return;
+  slug = slug.trim();
+  let d;
+  try {
+    const r = await fetch(REPO + slug + '/listing.json?t=' + Date.now());
+    if (!r.ok) throw new Error(r.status);
+    d = await r.json();
+  } catch (e) { alert('Could not load ' + slug + '/listing.json (' + e.message + ')'); return; }
+
+  // Title
+  const title = document.querySelector('[name="data[Item][name]"]');
+  if (title) { setVal(title, d.title); note(title.value === d.title, 'Title'); }
+
+  // Description (Lexical editor: paste HTML)
+  const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const parts = [];
+  for (const blk of d.description.split('\n\n')) {
+    const L = blk.split('\n'); let i = 0;
+    if (L.length > 1 && !L[0].startsWith('- ')) { parts.push('<p><b>' + esc(L[0]) + '</b></p>'); i = 1; }
+    const rest = L.slice(i);
+    if (rest.every(l => l.startsWith('- '))) parts.push('<ul>' + rest.map(l => '<li>' + esc(l.slice(2)) + '</li>').join('') + '</ul>');
+    else rest.forEach(l => parts.push('<p>' + esc(l) + '</p>'));
+  }
+  const ed = document.querySelector('[contenteditable=true][aria-label=Description]') || document.querySelector('[contenteditable=true]');
+  if (ed) {
+    ed.focus(); getSelection().selectAllChildren(ed); document.execCommand('delete');
+    const dt = new DataTransfer();
+    dt.setData('text/html', parts.join('<p><br></p>')); dt.setData('text/plain', d.description);
+    ed.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true }));
+    await sleep(300);
+    note(ed.innerText.length > 100, 'Description');
+  } else note(false, 'Description box not found');
+
+  // Price
+  const price = document.getElementById('item-price') || document.querySelector('[name="data[Item][price]"]');
+  if (price && d.price) { setVal(price, d.price); note(price.value === d.price, 'Price ' + d.price); }
+
+  // Tax code (dropdown)
+  if (d.taxCode) {
+    const tog = document.getElementById('taxCode-toggle-button');
+    if (tog && !tog.innerText.includes(d.taxCode)) {
+      tog.click(); await sleep(300);
+      const o = [...document.querySelectorAll('#taxCode-menu [role=option]')].find(x => x.innerText.trim() === d.taxCode);
+      if (o) o.click();
+      await sleep(200);
+    }
+    note(tog && tog.innerText.includes(d.taxCode), 'Tax code');
+  }
+
+  // Grades (up to 4)
+  for (const g of d.grades || []) {
+    const b = document.querySelector(`button[role=checkbox][aria-label="${g}"]`);
+    if (!b) { note(false, 'Grade not found: ' + g); continue; }
+    if (b.getAttribute('aria-checked') !== 'true') { b.click(); await sleep(120); }
+    note(b.getAttribute('aria-checked') === 'true', 'Grade ' + g);
+  }
+
+  // Multi-select boxes: subjects, tags, formats, custom category
+  const multi = async (id, values, label) => {
+    const inp = document.getElementById(id);
+    if (!inp) { note(false, label + ' box not found'); return; }
+    for (const v of values || []) {
+      const box = inp.closest('[class*="Select__control"]') || inp.parentElement;
+      if (box && box.innerText.split('\n').map(s => s.trim()).includes(v)) { note(true, label + ': ' + v + ' (already there)'); continue; }
+      inp.focus(); setVal(inp, v); await sleep(500);
+      const o = findOpt(v);
+      if (o) { o.click(); await sleep(250); note(true, label + ': ' + v); }
+      else note(false, label + ': no option called "' + v + '"');
+      setVal(inp, '');
+    }
+    inp.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    inp.blur();
+  };
+  await multi('subject-areas', d.subjects, 'Subject');
+  await multi('tags', d.tags, 'Tag');
+  await multi('formats', d.formats, 'Format');
+  await multi('custom-categories', d.categories, 'Category');
+
+  // Page count
+  const pc = document.querySelector('[placeholder="Total pages or slides"]');
+  if (pc && d.pages) { setVal(pc, String(d.pages)); note(pc.value === String(d.pages), 'Pages ' + d.pages); }
+
+  // Images: cover, thumbs, preview
+  const thumbRadio = document.querySelector('input[name="data[Item][generate_thumbnail]"][value="2"]');
+  if (thumbRadio && !thumbRadio.checked) { thumbRadio.click(); await sleep(800); }
+  const files = [['ItemDigitalPreview', 'preview.pdf', 'application/pdf'], ['ItemDigitalThumb1', 'cover.png', 'image/png'],
+    ['ItemDigitalThumb2', 'thumb-2.png', 'image/png'], ['ItemDigitalThumb3', 'thumb-3.png', 'image/png'], ['ItemDigitalThumb4', 'thumb-4.png', 'image/png']];
+  for (const [id, f, type] of files) {
+    const inp = document.getElementById(id);
+    const key = id.replace('ItemDigital', '').toLowerCase();
+    const flag = () => document.querySelector(`[name="data[ItemsProperty][${key}_uploaded]"]`);
+    if (!inp) { note(false, f + ': upload slot not found'); continue; }
+    const del = inp.parentElement.querySelector('.delete-btn');
+    if (flag()?.value === '1' && del) { del.click(); await sleep(600); }
+    try {
+      const r = await fetch(REPO + slug + '/' + f + '?t=' + Date.now());
+      if (!r.ok) { note(false, f + ': not in the repo'); continue; }
+      const b = await r.blob();
+      const dt = new DataTransfer(); dt.items.add(new File([b], f, { type }));
+      inp.files = dt.files; inp.dispatchEvent(new Event('change', { bubbles: true }));
+      let ok = false;
+      for (let j = 0; j < 60; j++) { await sleep(500); if (flag()?.value === '1') { ok = true; break; } }
+      note(ok, f);
+    } catch (e) { note(false, f + ': ' + e.message); }
+  }
+
+  // Keep it a draft
+  const active = document.querySelector('[name="data[Item][status_user]"][type=checkbox]');
+  if (active && active.checked && d.keepDraft !== false) active.click();
+  note(active && !active.checked, 'Make Listing Active is unchecked (draft)');
+
+  if (window.TPT_NO_ALERT) { window.TPT_LOG = log; return; }
+  alert('TPT filler: ' + d.title + '\n\n' + log.join('\n') +
+    '\n\nStill yours: drag in the product file, look it over, then Submit.');
+})();
