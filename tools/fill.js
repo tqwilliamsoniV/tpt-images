@@ -58,7 +58,7 @@
     if (ed) note(ed.innerText.length < d.description.length * 1.3, 'Old description is gone (not left below the draft)');
     if (window.TPT_NO_ALERT) { window.TPT_LOG = log; return; }
     alert('TPT filler (text and price only): ' + d.title + '\n\n' + log.join('\n') +
-      '\n\nRewrite it in your own words before you Submit.' + (d.handChecklist ? '\n\n' + d.handChecklist : ''));
+      '\n\nLook it over, then Submit.' + (d.handChecklist ? '\n\n' + d.handChecklist : ''));
     return;
   }
 
