@@ -24,4 +24,4 @@ Each listing.json also holds `teachingDuration` and `answerKey` (exact TPT dropd
 
 Never put product files or access PDFs in this repo. It's public.
 
-For a listing that's already live, `"textOnly": true` in listing.json fills only the title and description. Price, images, tags and Make Listing Active stay as they are.
+For a listing that's already live, `"textOnly": true` in listing.json fills only the title, description and price (leave price out to keep the live one). Images, tags and Make Listing Active stay as they are.

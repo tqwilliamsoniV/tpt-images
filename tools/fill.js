@@ -49,18 +49,18 @@
     note(ed.innerText.length > 100, 'Description');
   } else note(false, 'Description box not found');
 
-  // Text-only draft for a listing that already exists: leave price, images, tags and status alone
-  if (d.textOnly) {
-    if (ed) note(ed.innerText.length < d.description.length * 1.3, 'Old description is gone (not left below the draft)');
-    if (window.TPT_NO_ALERT) { window.TPT_LOG = log; return; }
-    alert('TPT filler (title and description only): ' + d.title + '\n\n' + log.join('\n') +
-      '\n\nRewrite it in your own words before you Submit.' + (d.handChecklist ? '\n\n' + d.handChecklist : ''));
-    return;
-  }
-
   // Price
   const price = document.getElementById('item-price') || document.querySelector('[name="data[Item][price]"]');
   if (price && d.price) { setVal(price, d.price); note(price.value === d.price, 'Price ' + d.price); }
+
+  // Text-only draft for a listing that already exists: leave images, tags and status alone (price changes only if listing.json has one)
+  if (d.textOnly) {
+    if (ed) note(ed.innerText.length < d.description.length * 1.3, 'Old description is gone (not left below the draft)');
+    if (window.TPT_NO_ALERT) { window.TPT_LOG = log; return; }
+    alert('TPT filler (text and price only): ' + d.title + '\n\n' + log.join('\n') +
+      '\n\nRewrite it in your own words before you Submit.' + (d.handChecklist ? '\n\n' + d.handChecklist : ''));
+    return;
+  }
 
   // Tax code (dropdown)
   if (d.taxCode) {
