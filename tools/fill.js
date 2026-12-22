@@ -39,13 +39,24 @@
   }
   const ed = document.querySelector('[contenteditable=true][aria-label=Description]') || document.querySelector('[contenteditable=true]');
   if (ed) {
-    ed.focus(); getSelection().selectAllChildren(ed); document.execCommand('delete');
+    ed.focus(); getSelection().selectAllChildren(ed);
+    // Give the editor time to see the selection, then paste over it. Deleting right away left the old text below the new.
+    await sleep(400);
     const dt = new DataTransfer();
     dt.setData('text/html', parts.join('<p><br></p>')); dt.setData('text/plain', d.description);
     ed.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true }));
     await sleep(300);
     note(ed.innerText.length > 100, 'Description');
   } else note(false, 'Description box not found');
+
+  // Text-only draft for a listing that already exists: leave price, images, tags and status alone
+  if (d.textOnly) {
+    if (ed) note(ed.innerText.length < d.description.length * 1.3, 'Old description is gone (not left below the draft)');
+    if (window.TPT_NO_ALERT) { window.TPT_LOG = log; return; }
+    alert('TPT filler (title and description only): ' + d.title + '\n\n' + log.join('\n') +
+      '\n\nRewrite it in your own words before you Submit.' + (d.handChecklist ? '\n\n' + d.handChecklist : ''));
+    return;
+  }
 
   // Price
   const price = document.getElementById('item-price') || document.querySelector('[name="data[Item][price]"]');

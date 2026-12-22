@@ -23,3 +23,5 @@ The script lives in `tools/fill.js`, so fixes reach the bookmark without reinsta
 Each listing.json also holds `teachingDuration` and `answerKey` (exact TPT dropdown wording, e.g. "4 Days", "Included", "Rubric Only", "Does Not Apply"), `status` (ready, draft or live) and `tptUrl`. This repo plus the to-do list is the record now (the Back Office is retired).
 
 Never put product files or access PDFs in this repo. It's public.
+
+For a listing that's already live, `"textOnly": true` in listing.json fills only the title and description. Price, images, tags and Make Listing Active stay as they are.
