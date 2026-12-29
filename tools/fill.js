@@ -46,7 +46,10 @@
     if (rest.every(l => l.startsWith('- '))) parts.push('<ul>' + rest.map(l => '<li>' + esc(l.slice(2)) + '</li>').join('') + '</ul>');
     else rest.forEach(l => parts.push('<p>' + esc(l) + '</p>'));
   }
-  const ed = document.querySelector('[contenteditable=true][aria-label=Description]') || document.querySelector('[contenteditable=true]');
+  const findEd = () => document.querySelector('[contenteditable=true][aria-label=Description]') || document.querySelector('[contenteditable=true]');
+  let ed = findEd();
+  // The editor can load a few seconds after the page does
+  for (let t = 0; t < 40 && !ed; t++) { await sleep(300); ed = findEd(); if (ed) await sleep(500); }
   if (ed) {
     ed.focus(); getSelection().selectAllChildren(ed);
     // Give the editor time to see the selection, then paste over it. Deleting right away left the old text below the new.
@@ -56,6 +59,13 @@
     ed.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true }));
     await sleep(300);
     note(ed.innerText.length > 100, 'Description');
+    // Check the layout: every heading bold, and a blank paragraph between every two parts
+    const kids = [...ed.children], txt = c => c.innerText.trim();
+    const heads = parts.filter(p => p.startsWith('<p><b>')).length;
+    const bold = kids.filter(c => { const b = c.querySelector('strong,b'); return b && txt(c) && txt(b) === txt(c); }).length;
+    const tight = kids.some((c, k) => k && txt(c) && txt(kids[k - 1]));
+    const loose = kids.some((c, k) => k && !txt(c) && !txt(kids[k - 1]));
+    note(bold === heads && !tight && !loose, 'Description layout: ' + bold + ' of ' + heads + ' headings bold, spacing ' + (tight || loose ? 'off' : 'even'));
   } else note(false, 'Description box not found');
 
   // Price
