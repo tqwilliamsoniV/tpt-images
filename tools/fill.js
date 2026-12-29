@@ -180,14 +180,19 @@
         const [st, band] = c.split('.'), g = band.split('-')[0];
         try {
           if (last !== g + st) { choose(has('Kindergarten'), g); await sleep(400); choose(has('Language'), strands[st]); await sleep(1300); last = g + st; }
-          let e = [...document.querySelectorAll('label,span,p,div,strong')].find(x => !x.children.length && x.offsetParent && x.innerText.trim() === c), box = null;
+          const find = () => [...document.querySelectorAll('label,span,p,div,strong')].find(x => !x.children.length && x.offsetParent && x.innerText.trim() === c);
+          let e = find(), box = null;
+          for (let t = 0; t < 20 && !e; t++) {
+            if (t === 8) { choose(has('Kindergarten'), g); await sleep(400); choose(has('Language'), strands[st]); }
+            await sleep(300); e = find();
+          }
           for (let i = 0; i < 6 && e && !box; i++) { box = e.querySelector('[role=checkbox],input[type=checkbox]'); e = e.parentElement; }
           const on = () => box && (box.checked === true || box.getAttribute('aria-checked') === 'true');
           if (box && !on()) { box.click(); await sleep(200); }
           note(on(), 'CCSS ' + c);
         } catch (e) { note(false, 'CCSS ' + c + ': ' + e.message); }
       }
-      const done = [...document.querySelectorAll('button')].find(b => b.innerText.trim() === 'Done');
+      const done = [...document.querySelectorAll('button')].find(b => b.innerText.trim() === 'Done' && b.offsetParent);
       if (done) done.click();
       await sleep(500);
     }
