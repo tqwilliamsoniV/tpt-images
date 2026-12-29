@@ -27,3 +27,5 @@ Never put product files or access PDFs in this repo. It's public.
 For a listing that's already live, `"textOnly": true` in listing.json fills only the title, description and price (leave price out to keep the live one). Images, tags and Make Listing Active stay as they are.
 
 Description format in listing.json: put each heading on the line right above its text, and one blank line between paragraphs, lists and sections. The filler makes the heading bold and puts a blank paragraph between every part. A short line that stands alone with no end punctuation is also treated as a heading.
+
+`ccss` (optional) is a list of codes such as "W.9-10.1". The filler ticks them in the Common Core picker.

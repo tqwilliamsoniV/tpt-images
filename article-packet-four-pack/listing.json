@@ -37,5 +37,22 @@
   "article-packet-handwriting-vs-typing",
   "article-packet-ai-citations",
   "article-packet-sports-betting-ads"
+ ],
+ "ccss": [
+  "RI.9-10.1",
+  "RI.9-10.2",
+  "RI.9-10.8",
+  "W.9-10.1",
+  "W.9-10.7",
+  "W.9-10.8",
+  "W.9-10.9",
+  "L.9-10.3a",
+  "RI.11-12.1",
+  "RI.11-12.2",
+  "RI.11-12.7",
+  "W.11-12.1",
+  "W.11-12.7",
+  "W.11-12.8",
+  "W.11-12.9"
  ]
 }

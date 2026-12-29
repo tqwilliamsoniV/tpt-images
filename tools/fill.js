@@ -162,10 +162,42 @@
     } catch (e) { note(false, f + ': ' + e.message); }
   }
 
-  // Keep it a draft
-  const active = document.querySelector('[name="data[Item][status_user]"][type=checkbox]');
-  if (active && active.checked && d.keepDraft !== false) active.click();
-  note(active && !active.checked, 'Make Listing Active is unchecked (draft)');
+  // Common Core standards: d.ccss is a list of codes such as "W.9-10.1" (grades 9-10 and 11-12)
+  if (d.ccss && d.ccss.length) {
+    const open = [...document.querySelectorAll('button')].find(b => /Select CCSS/i.test(b.innerText));
+    if (!open) note(false, 'CCSS button not found');
+    else {
+      open.click(); await sleep(1500);
+      const strands = { RI: 'Reading: Informational Text', RL: 'Reading: Literature', W: 'Writing', SL: 'Speaking & Listening', L: 'Language' };
+      const has = t => [...document.querySelectorAll('select')].find(s => [...s.options].some(o => o.text.trim() === t));
+      const choose = (s, t) => {
+        const o = [...s.options].find(x => x.text.trim() === t);
+        Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(s, o.value);
+        s.dispatchEvent(new Event('change', { bubbles: true }));
+      };
+      let last = '';
+      for (const c of d.ccss) {
+        const [st, band] = c.split('.'), g = band.split('-')[0];
+        try {
+          if (last !== g + st) { choose(has('Kindergarten'), g); await sleep(400); choose(has('Language'), strands[st]); await sleep(1300); last = g + st; }
+          let e = [...document.querySelectorAll('label,span,p,div,strong')].find(x => !x.children.length && x.offsetParent && x.innerText.trim() === c), box = null;
+          for (let i = 0; i < 6 && e && !box; i++) { box = e.querySelector('[role=checkbox],input[type=checkbox]'); e = e.parentElement; }
+          const on = () => box && (box.checked === true || box.getAttribute('aria-checked') === 'true');
+          if (box && !on()) { box.click(); await sleep(200); }
+          note(on(), 'CCSS ' + c);
+        } catch (e) { note(false, 'CCSS ' + c + ': ' + e.message); }
+      }
+      const done = [...document.querySelectorAll('button')].find(b => b.innerText.trim() === 'Done');
+      if (done) done.click();
+      await sleep(500);
+    }
+  }
+
+  // Keep it a draft. The box is a button with role=checkbox, so read aria-checked.
+  const active = document.getElementById('makeProductActive') || document.querySelector('[name="data[Item][status_user]"][type=checkbox]');
+  const isOn = () => active.getAttribute('aria-checked') === 'true' || active.checked === true;
+  if (active && isOn() && d.keepDraft !== false) { active.click(); await sleep(400); }
+  if (d.keepDraft !== false) note(active && !isOn(), 'Make Listing Active is unchecked (draft)');
 
   if (window.TPT_NO_ALERT) { window.TPT_LOG = log; return; }
   alert('TPT filler: ' + d.title + '\n\n' + log.join('\n') +
