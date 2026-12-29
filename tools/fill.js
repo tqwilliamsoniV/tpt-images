@@ -52,6 +52,12 @@
   // Price
   const price = document.getElementById('item-price') || document.querySelector('[name="data[Item][price]"]');
   if (price && d.price) { setVal(price, d.price); note(price.value === d.price, 'Price ' + d.price); }
+  // Free resource: TPT has its own checkbox for it
+  if (d.price && Number(d.price) === 0) {
+    const free = document.querySelector('[name="data[Item][free]"][type=checkbox]');
+    if (free && !free.checked) { free.click(); await sleep(200); }
+    note(!!free && free.checked, 'Free Resource is checked');
+  }
 
   // Text-only draft for a listing that already exists: leave images, tags and status alone (price changes only if listing.json has one)
   if (d.textOnly) {
