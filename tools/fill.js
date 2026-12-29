@@ -30,8 +30,17 @@
   // Description (Lexical editor: paste HTML)
   const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
   const parts = [];
-  for (const blk of d.description.split('\n\n')) {
-    const L = blk.split('\n'); let i = 0;
+  // Blocks are split on any run of blank lines, and a short line on its own with no end punctuation counts as a heading,
+  // so extra blank lines in listing.json can't leave a heading unbolded or the spacing off.
+  const isHead = l => l.length <= 70 && !/^(- |\d+[.)] )/.test(l) && !/: /.test(l) && !/[.!:;,)]$/.test(l);
+  const blks = d.description.replace(/\r/g, '').trim().split(/\n\s*\n/).map(b => b.split('\n').map(l => l.trim()).filter(Boolean)).filter(L => L.length);
+  // Bullets separated by blank lines are one list
+  for (let k = blks.length - 1; k > 0; k--) {
+    if (blks[k].every(l => l.startsWith('- ')) && blks[k - 1].every(l => l.startsWith('- '))) blks[k - 1].push(...blks.splice(k, 1)[0]);
+  }
+  for (const L of blks) {
+    let i = 0;
+    if (L.length === 1 && isHead(L[0])) { parts.push('<p><b>' + esc(L[0]) + '</b></p>'); continue; }
     if (L.length > 1 && !L[0].startsWith('- ')) { parts.push('<p><b>' + esc(L[0]) + '</b></p>'); i = 1; }
     const rest = L.slice(i);
     if (rest.every(l => l.startsWith('- '))) parts.push('<ul>' + rest.map(l => '<li>' + esc(l.slice(2)) + '</li>').join('') + '</ul>');
